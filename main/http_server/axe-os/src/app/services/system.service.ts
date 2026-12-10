@@ -234,6 +234,15 @@ export class SystemService {
     return this.httpClient.get<IIdentifyV2>(`${uri}/api/v2/identify`);
   }
 
+  /** Night mode: display dark (mining continues). */
+  public getDisplayV2(): Observable<{ dark: boolean }> {
+    return this.httpClient.get<{ dark: boolean }>(`/api/v2/display`);
+  }
+
+  public setDisplayDarkV2(dark: boolean): Observable<{ dark: boolean }> {
+    return this.httpClient.post<{ dark: boolean }>(`/api/v2/display`, { dark });
+  }
+
   public getSystemV2(): Observable<ISystemV2> {
     return this.httpClient.get<ISystemV2>(`/api/v2/system`);
   }
