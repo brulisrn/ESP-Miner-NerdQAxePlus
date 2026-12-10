@@ -28,6 +28,25 @@
                 <span class="text-hint">{{ 'HOME.HASH_RATE_CHART' | translate }}</span>
 
                 <div class="chart-header-actions">
+                  <button
+                    *ngIf="screenDark !== null"
+                    nbButton
+                    ghost
+                    size="tiny"
+                    class="screen-dark-btn"
+                    type="button"
+                    [disabled]="screenDarkBusy"
+                    [class.screen-dark-btn--active]="screenDark"
+                    (click)="toggleScreenDark($event)"
+                    [attr.aria-pressed]="screenDark"
+                    [title]="(screenDark ? 'HOME.SCREEN_DARK_OFF_HINT' : 'HOME.SCREEN_DARK_ON_HINT') | translate"
+                  >
+                    <nb-icon [icon]="screenDark ? 'sun-outline' : 'moon-outline'"></nb-icon>
+                    <span class="screen-dark-btn__text">
+                      {{ (screenDark ? 'HOME.SCREEN_DARK_OFF' : 'HOME.SCREEN_DARK_ON') | translate }}
+                    </span>
+                  </button>
+
                   <div class="chart-zoom-controls" *ngIf="!isChartCollapsed">
                     <span class="chart-zoom-label" *ngIf="showZoomWindowLabel" aria-live="polite">
                       <span class="chart-zoom-label__value">−{{ zoomWindowLabel }}</span>

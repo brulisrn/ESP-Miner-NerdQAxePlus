@@ -1206,6 +1206,21 @@ nb-card-header{
   gap: 10px;
 }
 
+.screen-dark-btn{
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+
+  &.screen-dark-btn--active{
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 575.98px){
+  .screen-dark-btn__text{ display: none; }
+}
+
 .chart-zoom-controls{
   display: inline-flex;
   gap: 8px;

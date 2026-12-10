@@ -497,6 +497,10 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
   private saveLock = false;
 
   public info$: Observable<IDashboardV2>;
+
+  /** Night mode (display dark) state; null until loaded / unsupported. */
+  public screenDark: boolean | null = null;
+  public screenDarkBusy = false;
   public quickLink$: Observable<string | undefined>;
   public fallbackQuickLink$!: Observable<string | undefined>;
   public expectedHashRate$: Observable<number | undefined>;
@@ -1026,6 +1030,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
   }
 
 ngOnInit() {
+    this.loadScreenDark();
     this.chartWindowMs = clampWindowMs(HOME_CFG.xAxis.fixedWindowMs, this.zoomCfg);
     // Chart.js plugins are global; register once.
     registerHomeChartPlugins();
@@ -2080,6 +2085,35 @@ private setAxisPadding(cfg: any, persist: boolean = false): void {
   public openResetStatsDialog(template: any): void {
     this.resetAllTime = false;
     this.dialogService.open(template);
+  }
+
+  private loadScreenDark(): void {
+    this.systemService.getDisplayV2().subscribe({
+      next: (res) => { this.screenDark = !!res?.dark; this.cdr.markForCheck(); },
+      error: () => { this.screenDark = null; this.cdr.markForCheck(); },
+    });
+  }
+
+  public toggleScreenDark(event?: Event): void {
+    event?.stopPropagation();
+    if (this.screenDarkBusy) return;
+    const target = !this.screenDark;
+    this.screenDarkBusy = true;
+    this.systemService.setDisplayDarkV2(target).subscribe({
+      next: (res) => {
+        this.screenDark = !!res?.dark;
+        this.screenDarkBusy = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.screenDarkBusy = false;
+        this.toastrService.danger(
+          this.translateService.instant('HOME.SCREEN_DARK_FAILED'),
+          this.translateService.instant('COMMON.ERROR')
+        );
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   public confirmResetStats(ref: any): void {
