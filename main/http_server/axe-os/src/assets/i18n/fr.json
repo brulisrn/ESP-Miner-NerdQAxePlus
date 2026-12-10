@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "Valeur",
     "BLOCK_FEE": "Frais",
-    "BLOCK_SHARE": "Part"
+    "BLOCK_SHARE": "Part",
+    "SCREEN_DARK_ON": "Éteindre l'écran",
+    "SCREEN_DARK_OFF": "Allumer l'écran",
+    "SCREEN_DARK_ON_HINT": "Éteindre l'écran du mineur pour la nuit (le minage continue)",
+    "SCREEN_DARK_OFF_HINT": "Rallumer l'écran du mineur",
+    "SCREEN_DARK_FAILED": "Impossible de modifier l'écran"
   },
   "PERFORMANCE": {
     "TITLE": "Performance",

@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "Værdi",
     "BLOCK_FEE": "Gebyr",
-    "BLOCK_SHARE": "Andel"
+    "BLOCK_SHARE": "Andel",
+    "SCREEN_DARK_ON": "Sluk skærm",
+    "SCREEN_DARK_OFF": "Tænd skærm",
+    "SCREEN_DARK_ON_HINT": "Sluk minerens skærm om natten (mining fortsætter)",
+    "SCREEN_DARK_OFF_HINT": "Tænd minerens skærm igen",
+    "SCREEN_DARK_FAILED": "Kunne ikke skifte skærmen"
   },
   "PERFORMANCE": {
     "TITLE": "Ydelse",

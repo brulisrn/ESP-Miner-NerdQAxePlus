@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "Valor",
     "BLOCK_FEE": "Comisión",
-    "BLOCK_SHARE": "Participación"
+    "BLOCK_SHARE": "Participación",
+    "SCREEN_DARK_ON": "Apagar pantalla",
+    "SCREEN_DARK_OFF": "Encender pantalla",
+    "SCREEN_DARK_ON_HINT": "Apagar la pantalla del minero por la noche (sigue minando)",
+    "SCREEN_DARK_OFF_HINT": "Volver a encender la pantalla del minero",
+    "SCREEN_DARK_FAILED": "No se pudo cambiar la pantalla"
   },
   "PERFORMANCE": {
     "TITLE": "Rendimiento",

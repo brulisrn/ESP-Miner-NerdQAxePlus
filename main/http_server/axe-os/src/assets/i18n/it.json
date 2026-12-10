@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "Valore",
     "BLOCK_FEE": "Commissione",
-    "BLOCK_SHARE": "Quota"
+    "BLOCK_SHARE": "Quota",
+    "SCREEN_DARK_ON": "Spegni schermo",
+    "SCREEN_DARK_OFF": "Accendi schermo",
+    "SCREEN_DARK_ON_HINT": "Spegni lo schermo del miner per la notte (il mining continua)",
+    "SCREEN_DARK_OFF_HINT": "Riaccendi lo schermo del miner",
+    "SCREEN_DARK_FAILED": "Impossibile modificare lo schermo"
   },
   "PERFORMANCE": {
     "TITLE": "Prestazioni",

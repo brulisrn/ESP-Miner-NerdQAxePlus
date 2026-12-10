@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "Value",
     "BLOCK_FEE": "Fee",
-    "BLOCK_SHARE": "Share"
+    "BLOCK_SHARE": "Share",
+    "SCREEN_DARK_ON": "Screen off",
+    "SCREEN_DARK_OFF": "Screen on",
+    "SCREEN_DARK_ON_HINT": "Turn the miner's display off for the night (mining continues)",
+    "SCREEN_DARK_OFF_HINT": "Turn the miner's display back on",
+    "SCREEN_DARK_FAILED": "Could not change the display"
   },
   "PERFORMANCE": {
     "TITLE": "Performance",

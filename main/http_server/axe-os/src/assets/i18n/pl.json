@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "Wartość",
     "BLOCK_FEE": "Opłata",
-    "BLOCK_SHARE": "Udział"
+    "BLOCK_SHARE": "Udział",
+    "SCREEN_DARK_ON": "Wyłącz ekran",
+    "SCREEN_DARK_OFF": "Włącz ekran",
+    "SCREEN_DARK_ON_HINT": "Wyłącz ekran koparki na noc (kopanie trwa dalej)",
+    "SCREEN_DARK_OFF_HINT": "Włącz ponownie ekran koparki",
+    "SCREEN_DARK_FAILED": "Nie udało się przełączyć ekranu"
   },
   "PERFORMANCE": {
     "TITLE": "Wydajność",

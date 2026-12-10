@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "价值",
     "BLOCK_FEE": "手续费",
-    "BLOCK_SHARE": "Share"
+    "BLOCK_SHARE": "Share",
+    "SCREEN_DARK_ON": "关闭屏幕",
+    "SCREEN_DARK_OFF": "打开屏幕",
+    "SCREEN_DARK_ON_HINT": "夜间关闭矿机屏幕（挖矿继续）",
+    "SCREEN_DARK_OFF_HINT": "重新打开矿机屏幕",
+    "SCREEN_DARK_FAILED": "无法切换屏幕"
   },
   "PERFORMANCE": {
     "TITLE": "性能",

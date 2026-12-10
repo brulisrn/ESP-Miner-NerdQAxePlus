@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "Wert",
     "BLOCK_FEE": "Gebühr",
-    "BLOCK_SHARE": "Anteil"
+    "BLOCK_SHARE": "Anteil",
+    "SCREEN_DARK_ON": "Display aus",
+    "SCREEN_DARK_OFF": "Display an",
+    "SCREEN_DARK_ON_HINT": "Display des Miners für die Nacht ausschalten (Mining läuft weiter)",
+    "SCREEN_DARK_OFF_HINT": "Display des Miners wieder einschalten",
+    "SCREEN_DARK_FAILED": "Display konnte nicht umgeschaltet werden"
   },
   "PERFORMANCE": {
     "TITLE": "Leistung",

@@ -89,7 +89,12 @@
     "BLOCK_SCRIPTSIG": "Scriptsig",
     "BLOCK_VALUE": "Valoare",
     "BLOCK_FEE": "Taxă",
-    "BLOCK_SHARE": "Cotă"
+    "BLOCK_SHARE": "Cotă",
+    "SCREEN_DARK_ON": "Oprește ecranul",
+    "SCREEN_DARK_OFF": "Pornește ecranul",
+    "SCREEN_DARK_ON_HINT": "Oprește ecranul minerului pe timp de noapte (mineritul continuă)",
+    "SCREEN_DARK_OFF_HINT": "Pornește din nou ecranul minerului",
+    "SCREEN_DARK_FAILED": "Ecranul nu a putut fi comutat"
   },
   "PERFORMANCE": {
     "TITLE": "Performanță",
