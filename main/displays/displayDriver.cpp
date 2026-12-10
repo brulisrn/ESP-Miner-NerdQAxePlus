@@ -305,6 +305,12 @@ bool DisplayDriver::enterState(UiState s, int64_t now)
     m_state = s;
     m_stateStart_us = now;
 
+    // leaving night mode (identify blinks and power-off don't count)
+    if (previousState == UiState::Dark && s != UiState::Identify && s != UiState::PowerOff) {
+        displayTurnOn();
+        persistDark(false);
+    }
+
     switch (m_state) {
     case UiState::NOP:
         // NOP
@@ -362,6 +368,15 @@ bool DisplayDriver::enterState(UiState s, int64_t now)
         enableLvglAnimations(true);
         safe_screen_change(m_ui->ui_GlobalStats, LV_SCR_LOAD_ANIM_MOVE_LEFT, 350, 0);
         break;
+    case UiState::Dark:
+        ESP_LOGI(TAG, "enter state dark (night mode)");
+        displayHideCountdown();
+        m_countdownActive = false;
+        m_darkPending = false;
+        enableLvglAnimations(false);
+        displayTurnOff();
+        persistDark(true);
+        break;
     case UiState::ShowQR:
         ESP_LOGI(TAG, "enter qr state");
         enableLvglAnimations(true);
@@ -417,6 +432,10 @@ void DisplayDriver::updateState(int64_t now, bool btn1Press, bool btn2Press, boo
         break;
 
     case UiState::Mining:
+        if (m_darkPending) {
+            enterState(UiState::Dark, now);
+            break;
+        }
         if (ledControl(btn1Press, btn2Press)) {
             break;
         }
@@ -449,7 +468,16 @@ void DisplayDriver::updateState(int64_t now, bool btn1Press, bool btn2Press, boo
             break;
         }
         if (btn1Press) {
+            enterState(UiState::Dark, now);
+        }
+        break;
+    case UiState::Dark:
+        if (btn1Press || btn2Press) {
+            // any button wakes the screen and goes back to the mining screen
             enterState(UiState::Mining, now);
+        } else if (!m_isActiveOverlay && !m_foundBlockOverlay) {
+            // errors / found-block overlays may light it up; go dark again once they are gone
+            displayTurnOff();
         }
         break;
     case UiState::ShowQR:
@@ -463,7 +491,8 @@ void DisplayDriver::updateState(int64_t now, bool btn1Press, bool btn2Press, boo
         if (btn1Press || btn2Press || (uint32_t) ms >= m_identifyDuration_ms) {
             m_isActiveOverlay = false;
             displayTurnOn();
-            enterState(UiState::Mining, now);
+            enterState(m_identifyFromDark ? UiState::Dark : UiState::Mining, now);
+            m_identifyFromDark = false;
         } else {
             // blink: 500ms on, 500ms off
             if ((ms / 500) % 2 == 0) {
@@ -486,6 +515,13 @@ void DisplayDriver::waitForSplashs() {
     // wait until state is not Splash1 or Splash2
     while ((int) m_state < (int) UiState::Wait) {
         vTaskDelay(pdMS_TO_TICKS(100));
+    }
+}
+
+void DisplayDriver::persistDark(bool dark) {
+    ui_set_screen_dark_state(dark);
+    if (Config::isScreenDark() != dark) {
+        Config::setScreenDark(dark);
     }
 }
 
@@ -623,9 +659,43 @@ void DisplayDriver::handleUiQueueMessages(ui_msg_t &msg, int64_t tnow)
             enterState(UiState::Mining, tnow);
             break;
         case UI_CMD_IDENTIFY:
+            if (m_state == UiState::Dark) {
+                m_identifyFromDark = true;
+            }
             m_identifyDuration_ms = msg.param;
             m_isActiveOverlay = true;
             enterState(UiState::Identify, tnow);
+            break;
+        case UI_CMD_SET_DARK:
+            if (msg.param) {
+                switch (m_state) {
+                case UiState::Mining:
+                case UiState::SettingsScreen:
+                case UiState::BTCScreen:
+                case UiState::GlobalStats:
+                    enterState(UiState::Dark, tnow);
+                    break;
+                case UiState::Dark:
+                    break;
+                case UiState::Identify:
+                    m_identifyFromDark = true;
+                    persistDark(true);
+                    break;
+                default:
+                    // still booting, portal, QR code, ...: go dark once mining
+                    m_darkPending = true;
+                    persistDark(true);
+                    break;
+                }
+            } else {
+                m_darkPending = false;
+                m_identifyFromDark = false;
+                if (m_state == UiState::Dark) {
+                    enterState(UiState::Mining, tnow);
+                } else {
+                    persistDark(false);
+                }
+            }
             break;
     }
 
@@ -1130,6 +1200,10 @@ void DisplayDriver::init(Board* board)
 
     // init the ipc
     ui_ipc_init();
+
+    // restore night mode: the splash screens are shown, then the display goes dark
+    m_darkPending = Config::isScreenDark();
+    ui_set_screen_dark_state(m_darkPending);
 
     lv_obj_t *scr = initTDisplayS3();
 

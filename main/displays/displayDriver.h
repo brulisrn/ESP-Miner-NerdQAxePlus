@@ -81,6 +81,7 @@ class DisplayDriver {
         SettingsScreen,
         BTCScreen,
         GlobalStats,
+        Dark,           // night mode: backlight and LCD power off, mining continues
         ShowQR,
         Identify,
         PowerOff,
@@ -99,6 +100,8 @@ class DisplayDriver {
     bool m_isActiveOverlay;     // flag if we have an overlay. LED light is forced to be on
     bool m_foundBlockOverlay = false; // found-block image is shown, closed by a button press
     uint32_t m_identifyDuration_ms = 60000;
+    bool m_darkPending = false;       // go dark as soon as the mining screen is reached (boot / dashboard request)
+    bool m_identifyFromDark = false;  // return to Dark after an identify blink
     char m_portalWifiName[30];  // WiFi name displayed on the portal screen
 
     // cache settings to not hammer the NVS
@@ -160,6 +163,7 @@ class DisplayDriver {
     void updateState(int64_t now, bool btn1Press, bool btn2Press, bool btnBothLongPress);
 
     bool ledControl(bool btn1, bool btn2);        // returns true if LED was switched on/off
+    void persistDark(bool dark);                  // remember night mode across reboots
 
     // Display initialization
     lv_obj_t *initTDisplayS3(); // Initialize the TDisplay S3
