@@ -19,6 +19,7 @@
 #include "v2/handler_v2_settings.h"
 #include "v2/handler_v2_identify.h"
 #include "v2/handler_v2_display.h"
+#include "v2/handler_v2_sleep.h"
 #include "v2/handler_v2_system.h"
 #include "handler_system.h"
 #include "handler_wifi_scan.h"
@@ -147,7 +148,7 @@ esp_err_t start_rest_server(void * pvParameters)
 
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.uri_match_fn = httpd_uri_match_wildcard;
-    config.max_uri_handlers = 50;
+    config.max_uri_handlers = 56;  // raised for the sleep-mode endpoints
     config.lru_purge_enable = true;
     config.max_open_sockets = 10;
     config.stack_size = 12288;
@@ -246,6 +247,17 @@ esp_err_t start_rest_server(void * pvParameters)
     httpd_uri_t v2_display_options = {
         .uri = "/api/v2/display", .method = HTTP_OPTIONS, .handler = handle_options_request, .user_ctx = NULL};
     httpd_register_uri_handler(http_server, &v2_display_options);
+
+    // sleep mode (ASICs off when too hot, wake by restart)
+    httpd_uri_t v2_sleep_get = {
+        .uri = "/api/v2/sleep", .method = HTTP_GET, .handler = GET_V2_sleep, .user_ctx = rest_context};
+    httpd_register_uri_handler(http_server, &v2_sleep_get);
+    httpd_uri_t v2_sleep_post = {
+        .uri = "/api/v2/sleep", .method = HTTP_POST, .handler = POST_V2_sleep, .user_ctx = rest_context};
+    httpd_register_uri_handler(http_server, &v2_sleep_post);
+    httpd_uri_t v2_sleep_options = {
+        .uri = "/api/v2/sleep", .method = HTTP_OPTIONS, .handler = handle_options_request, .user_ctx = NULL};
+    httpd_register_uri_handler(http_server, &v2_sleep_options);
 
     httpd_uri_t v2_system_get = {
         .uri = "/api/v2/system", .method = HTTP_GET, .handler = GET_V2_system, .user_ctx = rest_context};

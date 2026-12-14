@@ -82,6 +82,7 @@ class DisplayDriver {
         BTCScreen,
         GlobalStats,
         Dark,           // night mode: backlight and LCD power off, mining continues
+        Sleep,          // sleep mode: ASICs off, screen off until a button press (restart)
         ShowQR,
         Identify,
         PowerOff,

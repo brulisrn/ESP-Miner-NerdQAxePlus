@@ -398,6 +398,10 @@ esp_err_t GET_system_info(httpd_req_t *req)
     doc["jobInterval"]        = board->getAsicJobIntervalMs();
     doc["stratumDifficulty"] = Config::getStratumDifficulty();
     doc["overheat_temp"]      = Config::getOverheatTemp();
+    // sleep mode (custom): ASICs off at sleepTemp until a restart
+    doc["sleepTemp"]          = Config::getSleepTemp();
+    doc["sleeping"]           = POWER_MANAGEMENT_MODULE.getSleepPhase() != PowerManagementTask::SleepPhase::Awake;
+    doc["sleepPhase"]         = PowerManagementTask::sleepPhaseName(POWER_MANAGEMENT_MODULE.getSleepPhase());
     doc["flipscreen"]         = board->isFlipScreenEnabled() ? 1 : 0;
     doc["invertscreen"]       = Config::isInvertScreenEnabled() ? 1 : 0; // unused?
     doc["autoscreenoff"]      = Config::isAutoScreenOffEnabled() ? 1 : 0;
@@ -506,6 +510,13 @@ esp_err_t PATCH_update_settings(httpd_req_t *req)
     }
     if (doc["overheat_temp"].is<uint16_t>()) {
         Config::setOverheatTemp(doc["overheat_temp"].as<uint16_t>());
+    }
+    if (doc["sleepTemp"].is<uint16_t>()) {
+        uint16_t t = doc["sleepTemp"].as<uint16_t>();
+        // 0 turns sleep mode off; otherwise keep it in a sane range
+        if (t == 0 || (t >= 40 && t <= 95)) {
+            Config::setSleepTemp(t);
+        }
     }
     if (doc["invertscreen"].is<bool>()) {
         Config::setInvertScreen(doc["invertscreen"].as<bool>());

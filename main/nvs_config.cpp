@@ -179,6 +179,7 @@ static void migrate_from_legacy(nvs_handle h)
         NVS_CONFIG_SELF_TEST,
         NVS_CONFIG_AUTO_SCREEN_OFF,
         NVS_CONFIG_SCREEN_DARK,
+        NVS_CONFIG_SLEEP_TEMP,
         NVS_CONFIG_OVERHEAT_TEMP,
         NVS_CONFIG_INFLUX_ENABLE,
         NVS_CONFIG_INFLUX_PORT,

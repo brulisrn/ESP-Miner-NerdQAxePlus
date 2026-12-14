@@ -1,3 +1,4 @@
+#include "ui_ipc.h"
 #include <algorithm>
 #include <math.h>
 
@@ -17,6 +18,9 @@
 #include "serial.h"
 
 #define POLL_RATE 2000
+
+// sleep mode: fan keeps running this long after the ASICs are switched off
+#define SLEEP_COOLDOWN_US (5LL * 60LL * 1000000LL)
 
 static const char *TAG = "power_management";
 
@@ -202,6 +206,82 @@ void PowerManagementTask::readAndPublishPowerTelemetry()
     m_power = pin;
 }
 
+uint32_t PowerManagementTask::getSleepSeconds()
+{
+    if (m_sleepPhase == SleepPhase::Awake) {
+        return 0;
+    }
+    return (uint32_t) ((esp_timer_get_time() - m_sleepStart_us) / 1000000LL);
+}
+
+const char *PowerManagementTask::sleepPhaseName(SleepPhase p)
+{
+    switch (p) {
+    case SleepPhase::Cooling:
+        return "cooling";
+    case SleepPhase::Asleep:
+        return "asleep";
+    default:
+        return "awake";
+    }
+}
+
+const char *PowerManagementTask::sleepReasonName(SleepReason r)
+{
+    switch (r) {
+    case SleepReason::Temperature:
+        return "temperature";
+    case SleepReason::Request:
+        return "request";
+    default:
+        return "";
+    }
+}
+
+// called with the HW lock held
+void PowerManagementTask::enterSleep(SleepReason reason)
+{
+    m_sleepTriggerTemp = m_chipTempMax;
+    m_sleepReason = reason;
+    m_sleepStart_us = esp_timer_get_time();
+
+    // stop hashing: switch the ASIC core voltage off (same as the overheat shutdown)
+    // and block applyAsicSettings() from turning it back on
+    m_shutdown = true;
+    m_board->setVoltage(0.0);
+
+    // cool down: fans at 100% until SLEEP_COOLDOWN_US has passed
+    m_board->setFanSpeed(1.0f);
+    m_sleepPhase = SleepPhase::Cooling;
+
+    ui_send_sleep();
+
+    ESP_LOGW(TAG, "SLEEP MODE (%s): chip %.1f°C, limit %u°C - ASICs off, fan cooldown for %llds, then off. Restart to resume.",
+             sleepReasonName(reason), m_chipTempMax, Config::getSleepTemp(), SLEEP_COOLDOWN_US / 1000000LL);
+}
+
+// called with the HW lock held
+bool PowerManagementTask::handleSleep()
+{
+    if (m_sleepPhase == SleepPhase::Awake) {
+        uint16_t limit = Config::getSleepTemp();
+        bool tooHot = limit && m_board->isInitialized() && m_chipTempMax >= (float) limit;
+        if (m_sleepRequested || tooHot) {
+            enterSleep(m_sleepRequested ? SleepReason::Request : SleepReason::Temperature);
+        } else {
+            return false;
+        }
+    }
+    m_sleepRequested = false;
+
+    if (m_sleepPhase == SleepPhase::Cooling && esp_timer_get_time() - m_sleepStart_us >= SLEEP_COOLDOWN_US) {
+        ESP_LOGW(TAG, "sleep mode: cooldown done (chip %.1f°C, vr %.1f°C) - fan off", m_chipTempMax, m_vrTemp);
+        m_sleepPhase = SleepPhase::Asleep;
+    }
+    m_board->setFanSpeed(m_sleepPhase == SleepPhase::Cooling ? 1.0f : 0.0f);
+    return true;
+}
+
 void PowerManagementTask::applyAsicSettings()
 {
     // not available when asics are shutdown
@@ -297,6 +377,13 @@ void PowerManagementTask::task()
 #endif
 
         influx_task_set_temperature(m_chipTempMax, m_vrTemp);
+
+        // Sleep mode replaces normal fan control and overheat handling while active
+        if (handleSleep()) {
+            influx_set_fan(m_sleepPhase == SleepPhase::Cooling ? 100 : 0, 0.0f, 0, 0.0f);
+            unlock();
+            continue;
+        }
 
         // Run fan controller (reads RPM, drives fans, updates overheat flags)
         m_fanController.update(m_chipTempMax, m_vrTemp);

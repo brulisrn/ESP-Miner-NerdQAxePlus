@@ -34,6 +34,20 @@ class PowerManagementTask {
     float m_current = 0;
     bool m_shutdown = false;
     FanController m_fanController;
+
+    // sleep mode: ASICs off after the chip temp reaches the limit (or on request);
+    // fan runs for SLEEP_COOLDOWN_US, then off. Only a restart brings mining back.
+  public:
+    enum class SleepPhase : uint8_t { Awake = 0, Cooling, Asleep };
+    enum class SleepReason : uint8_t { None = 0, Temperature, Request };
+  protected:
+    volatile SleepPhase m_sleepPhase = SleepPhase::Awake;
+    volatile SleepReason m_sleepReason = SleepReason::None;
+    volatile bool m_sleepRequested = false;
+    int64_t m_sleepStart_us = 0;
+    float m_sleepTriggerTemp = 0;
+    void enterSleep(SleepReason reason);
+    bool handleSleep();  // true while asleep: skip normal fan control
     Board* m_board = nullptr;
 
     void checkCoreVoltageChanged();
@@ -54,6 +68,16 @@ class PowerManagementTask {
 
     // synchronized rebooting to now mess up i2c comms
     void restart();
+
+    // sleep mode
+    void requestSleep() { m_sleepRequested = true; }
+    SleepPhase getSleepPhase() { return m_sleepPhase; }
+    SleepReason getSleepReason() { return m_sleepReason; }
+    float getSleepTriggerTemp() { return m_sleepTriggerTemp; }
+    // seconds since the miner went to sleep (0 when awake)
+    uint32_t getSleepSeconds();
+    static const char *sleepPhaseName(SleepPhase p);
+    static const char *sleepReasonName(SleepReason r);
 
     static void taskWrapper(void *pvParameters);
     static void create_job_timer(TimerHandle_t xTimer);

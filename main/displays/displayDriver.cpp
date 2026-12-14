@@ -300,13 +300,18 @@ bool DisplayDriver::enterState(UiState s, int64_t now)
     if (m_state == s) {
         return true;
     }
+    // sleep mode is left only by a restart (or the power-off combo)
+    if (m_state == UiState::Sleep && s != UiState::PowerOff) {
+        return true;
+    }
     UiState previousState = m_state;
 
     m_state = s;
     m_stateStart_us = now;
 
     // leaving night mode (identify blinks and power-off don't count)
-    if (previousState == UiState::Dark && s != UiState::Identify && s != UiState::PowerOff) {
+    // (sleep mode keeps the screen off but must not clear the saved night-mode preference)
+    if (previousState == UiState::Dark && s != UiState::Identify && s != UiState::PowerOff && s != UiState::Sleep) {
         displayTurnOn();
         persistDark(false);
     }
@@ -376,6 +381,15 @@ bool DisplayDriver::enterState(UiState s, int64_t now)
         enableLvglAnimations(false);
         displayTurnOff();
         persistDark(true);
+        break;
+    case UiState::Sleep:
+        ESP_LOGI(TAG, "enter state sleep (ASICs off)");
+        displayHideCountdown();
+        m_countdownActive = false;
+        m_darkPending = false;
+        m_isActiveOverlay = false;
+        enableLvglAnimations(false);
+        displayTurnOff();
         break;
     case UiState::ShowQR:
         ESP_LOGI(TAG, "enter qr state");
@@ -477,6 +491,16 @@ void DisplayDriver::updateState(int64_t now, bool btn1Press, bool btn2Press, boo
             enterState(UiState::Mining, now);
         } else if (!m_isActiveOverlay && !m_foundBlockOverlay) {
             // errors / found-block overlays may light it up; go dark again once they are gone
+            displayTurnOff();
+        }
+        break;
+    case UiState::Sleep:
+        if (btn1Press || btn2Press) {
+            // a button press wakes the miner: restart and resume mining
+            ESP_LOGW(TAG, "button pressed in sleep mode - restarting to resume mining");
+            POWER_MANAGEMENT_MODULE.restart();
+        } else {
+            // overlays (errors, found block) must not light the screen while asleep
             displayTurnOff();
         }
         break;
@@ -666,7 +690,16 @@ void DisplayDriver::handleUiQueueMessages(ui_msg_t &msg, int64_t tnow)
             m_isActiveOverlay = true;
             enterState(UiState::Identify, tnow);
             break;
+        case UI_CMD_SLEEP:
+            m_identifyFromDark = false;
+            enterState(UiState::Sleep, tnow);
+            break;
         case UI_CMD_SET_DARK:
+            if (m_state == UiState::Sleep) {
+                // asleep: the screen stays off; just remember the night-mode choice for after the restart
+                persistDark(msg.param != 0);
+                break;
+            }
             if (msg.param) {
                 switch (m_state) {
                 case UiState::Mining:

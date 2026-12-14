@@ -50,6 +50,14 @@ bool ui_send_set_dark(bool dark) {
     return true;
 }
 
+bool ui_send_sleep(void) {
+    if (!g_ui_queue) {
+        return false;
+    }
+    ui_msg_t m = { .type = UI_CMD_SLEEP, .payload = nullptr, .param = 0 };
+    return xQueueSend(g_ui_queue, &m, 0) == pdTRUE;
+}
+
 bool ui_is_screen_dark(void) {
     return s_screenDark.load();
 }
